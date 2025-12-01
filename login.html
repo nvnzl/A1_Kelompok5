@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Login - TaskSphere</title>
+    <script type="text/javascript" src="/eel.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Poppins", sans-serif;
+      }
+
+      body {
+        display: flex;
+        height: 100vh;
+        background: #f8fafc;
+      }
+
+      .left {
+        flex: 1;
+        background: #eef3f9;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .left img {
+        width: 80%;
+        max-width: 550px;
+        border-radius: 12px;
+        object-fit: cover;
+      }
+
+      .right {
+        flex: 1;
+        background: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 40px;
+      }
+
+      .login-box {
+        width: 85%;
+        max-width: 400px;
+        text-align: left;
+      }
+
+      .login-title {
+        font-size: 26px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: #1f2937;
+      }
+
+      .login-subtext {
+        font-size: 13px;
+        color: #6b7280;
+        margin-bottom: 25px;
+      }
+
+      label {
+        font-size: 14px;
+        font-weight: 500;
+        color: #374151;
+      }
+
+      input {
+        width: 100%;
+        padding: 10px 12px;
+        background: #eef2ff;
+        border: 1px solid #c7d2fe;
+        border-radius: 8px;
+        margin-top: 6px;
+        margin-bottom: 15px;
+        font-size: 14px;
+      }
+
+      input:focus {
+        outline: 2px solid #818cf8;
+      }
+
+      .remember-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: -5px;
+        margin-bottom: 18px;
+      }
+
+      .remember-left {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .remember-left input[type="checkbox"] {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 18px;
+        height: 18px;
+        border: 2px solid #94a3b8;
+        border-radius: 4px;
+        cursor: pointer;
+        position: relative;
+        transition: all 0.2s ease-in-out;
+      }
+
+      .remember-left input[type="checkbox"]:hover {
+        border-color: #64748b;
+      }
+
+      .remember-left input[type="checkbox"]:checked {
+        background: #1e293b;
+        border-color: #1e293b;
+      }
+
+      .remember-left input[type="checkbox"]:checked::after {
+        content: "✔";
+        color: white;
+        font-size: 12px;
+        position: absolute;
+        left: 2.5px;
+        top: -1px;
+      }
+
+      .remember-left label {
+        font-size: 12px;
+        color: #4b5563;
+        cursor: pointer;
+        position: relative;
+        top: -3px;
+      }
+
+      .forgot-link {
+        font-size: 13px;
+        color: #1d4ed8;
+        cursor: pointer;
+      }
+
+      .login-btn {
+        width: 100%;
+        background: #1e293b;
+        color: white;
+        border: none;
+        padding: 12px;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 500;
+        cursor: pointer;
+        margin-top: 10px;
+      }
+
+      .login-btn:hover {
+        background: #0f172a;
+      }
+
+      .register-text {
+        margin-top: 15px;
+        text-align: center;
+        font-size: 13px;
+        color: #6b7280;
+      }
+
+      .register-text a {
+        color: #1d4ed8;
+        font-weight: 500;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="left">
+      <img src="assets/login-image.jpg" alt="Login Illustration" />
+    </div>
+    <div class="right">
+      <div class="login-box">
+        <h1 class="login-title">Login to your Account</h1>
+        <p class="login-subtext">See what happened with your project</p>
+
+        <label>Username</label>
+        <input type="text" id="username" placeholder="Enter username" />
+
+        <label>Password</label>
+        <input type="password" id="password" placeholder="Enter password" />
+
+        <div class="remember-row">
+          <div class="remember-left">
+            <input type="checkbox" id="remember" />
+            <label for="remember">Remember Me</label>
+          </div>
+          <div class="forgot-link">Forgot Password?</div>
+        </div>
+
+        <button class="login-btn" id="loginBtn">Login</button>
+
+        <p class="register-text">
+          Not Registered Yet? <a href="register.html">Create an account</a>
+        </p>
+      </div>
+    </div>
+
+    <script>
+      document.getElementById("loginBtn").onclick = async () => {
+        const user = document.getElementById("username").value;
+        const pass = document.getElementById("password").value;
+        if (!user || !pass) return alert("Isi semua kolom!");
+
+        const res = await eel.login(user, pass)();
+        if (res.success) {
+          localStorage.setItem("userId", res.user_id);
+          window.location.href = "index.html";
+        } else {
+          alert(res.message);
+        }
+      };
+    </script>
+  </body>
+</html>

@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <title>Kanban Board - Project Tracker</title>
+    <script type="text/javascript" src="/eel.js"></script>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      :root {
+        --bg: linear-gradient(180deg, #eaf3fa 0%, #f4f8fc 40%, #ffffff 100%);
+        --page-head-bg: #eaf3fa;
+
+        --card: #ffffff;
+        --text: #1e293b;
+        --muted: #64748b;
+        --border: #d0d7e2;
+        --btn: #f1f5f9;
+        --accent: #4e73df;
+      }
+
+      body {
+        background: var(--bg) !important;
+      }
+
+      .page-head {
+        background: var(--page-head-bg);
+        border-radius: 12px;
+        padding-bottom: 22px;
+      }
+
+      .column {
+        background: #ffffffcc;
+        backdrop-filter: blur(6px);
+        box-shadow: 0 4px 18px rgba(116, 164, 210, 0.15);
+      }
+
+      body.dark {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --text: #e2e8f0;
+        --muted: #94a3b8;
+
+        --border: #334155;
+        --btn: #1e293b;
+        --accent: #3b82f6;
+      }
+
+      body.dark .task-card,
+      body.dark .column,
+      body.dark .modal,
+      body.dark .navbar {
+        background: var(--card) !important;
+        border-color: var(--border) !important;
+        color: var(--text) !important;
+      }
+
+      body.dark .navbar {
+        background: rgba(15, 23, 42, 0.9) !important;
+        backdrop-filter: blur(18px);
+        border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+      }
+
+      body.dark .task-title {
+        color: #f1f5f9;
+      }
+      body.dark .task-desc,
+      body.dark .deadline {
+        color: #cbd5e1;
+      }
+
+      body.dark .column h2 {
+        background: #1e293b;
+        border-color: #334155;
+        color: #e2e8f0;
+      }
+
+      body.dark .menu-dropdown {
+        background: #1e293b;
+        border: 1px solid #334155;
+      }
+
+      body.dark .btn-primary {
+        background: #1e293b;
+        color: #e2e8f0;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+      }
+
+      body.dark .btn-primary:hover {
+        background: #334155;
+      }
+
+      .card,
+      .navbar,
+      .stat-card,
+      .project-card,
+      .chart-card,
+      .kanban-column,
+      .task-card,
+      .modal-inner {
+        background: var(--card);
+        color: var(--text);
+        border: 1px solid var(--border);
+        transition: 0.3s ease;
+      }
+
+      .icon-btn,
+      .logout-btn {
+        background: var(--btn);
+        border: 1px solid var(--border);
+        color: var(--text);
+      }
+
+      .navbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px 26px;
+        background: var(--card);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+
+      .navbar-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .menu-icon {
+        font-size: 20px;
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .navbar-title {
+        font-weight: 600;
+        font-size: 18px;
+      }
+
+      .btn-primary {
+        background: #e2e8f0;
+        color: #1e293b;
+        padding: 8px 14px;
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+        font-size: 14px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        transition: 0.2s;
+      }
+
+      .btn-primary:hover {
+        background: #cbd5e1;
+      }
+
+      .menu-dropdown {
+        position: absolute;
+        top: 62px;
+        left: 20px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+        display: none;
+        min-width: 160px;
+        z-index: 30;
+      }
+
+      .menu-dropdown a {
+        display: block;
+        padding: 10px 14px;
+        color: var(--text);
+        text-decoration: none;
+      }
+      .menu-dropdown a:hover {
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      .page-head {
+        padding: 30px 32px 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+      }
+      .project-title {
+        font-size: 28px;
+        font-weight: 700;
+      }
+      .project-desc {
+        color: var(--muted);
+      }
+
+      .kanban-wrap {
+        display: flex;
+        gap: 18px;
+        padding: 0 26px 30px;
+        align-items: flex-start;
+      }
+
+      .column {
+        flex: 1;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        min-height: 75vh;
+        transition: 0.3s ease;
+      }
+
+      .column h2 {
+        text-align: center;
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin-bottom: 16px;
+        background: rgba(255, 255, 255, 0.05);
+        padding: 8px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+      }
+
+      .task-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px;
+        margin-bottom: 12px;
+        transition: 0.3s ease;
+      }
+      .task-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.12);
+      }
+
+      .task-title {
+        font-weight: 600;
+        font-size: 1.05rem;
+      }
+      .task-desc {
+        color: var(--muted);
+      }
+
+      .deadline {
+        font-size: 0.85rem;
+        font-style: italic;
+        color: var(--muted);
+      }
+
+      .tag {
+        padding: 3px 8px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #fff;
+      }
+
+      .tag.todo {
+        background: #f6c23e;
+      }
+      .tag.in_progress {
+        background: #36b9cc;
+      }
+      .tag.done {
+        background: #1cc88a;
+      }
+
+      body.dark .tag.todo {
+        background: #475569;
+      }
+      body.dark .tag.in_progress {
+        background: #1d4ed8;
+      }
+      body.dark .tag.done {
+        background: #047857;
+      }
+
+      .modal-bg {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.36);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 60;
+      }
+
+      .modal {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px;
+        width: 420px;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+        animation: fadeInUp 0.3s ease;
+      }
+
+      @keyframes fadeInUp {
+        from {
+          transform: translateY(40px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .modal label {
+        font-size: 13px;
+      }
+      .modal input,
+      .modal textarea {
+        width: 100%;
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--text);
+        margin-top: 6px;
+      }
+
+      .btn-ghost {
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--accent);
+        padding: 8px 12px;
+        border-radius: 8px;
+      }
+      .btn-ghost:hover {
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+      }
+
+      body.dark {
+        background: var(--bg) !important;
+      }
+
+      body.dark .page-head {
+        background: var(--bg) !important;
+      }
+
+      body.dark .project-title {
+        color: var(--text) !important;
+      }
+      body.dark .project-desc {
+        color: var(--muted) !important;
+      }
+
+      body.dark .column h2 {
+        background: #1e293b !important;
+      }
+
+      body.dark .kanban-wrap {
+        background: var(--bg);
+      }
+      .icon-btn {
+        background: var(--btn);
+        border: 1px solid var(--border);
+        padding: 8px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+      }
+      .icon-btn:hover {
+        background: var(--border);
+      }
+
+      .icon-btn img {
+        width: 22px;
+        height: 22px;
+        object-fit: contain;
+      }
+      body.dark .icon-btn {
+        background: #1e293b;
+        border: 1px solid #334155;
+      }
+
+      body.dark .icon-btn:hover {
+        background: #334155;
+      }
+      .menu-icon {
+        display: none;
+      }
+      .menu-dropdown {
+        display: none;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="navbar">
+      <div class="navbar-left">
+        <button id="backToDashboard" class="icon-btn">
+          <img src="assets/back.png" alt="back" />
+        </button>
+        <div class="navbar-title">Halaman Task</div>
+      </div>
+
+      <div class="navbar-right">
+        <button class="btn-primary" onclick="addNewTask()">
+          + Tambah Task
+        </button>
+      </div>
+    </div>
+
+    <div class="page-head">
+      <div class="project-info">
+        <h2 id="project-name" class="project-title">Project</h2>
+        <p id="project-desc" class="project-desc"></p>
+      </div>
+    </div>
+
+    <div class="kanban-wrap">
+      <div class="column" id="col-todo">
+        <h2>To Do</h2>
+        <div id="list-todo"></div>
+      </div>
+
+      <div class="column" id="col-inprog">
+        <h2>In Progress</h2>
+        <div id="list-inprog"></div>
+      </div>
+
+      <div class="column" id="col-done">
+        <h2>Done</h2>
+        <div id="list-done"></div>
+      </div>
+    </div>
+
+    <div id="modalBg" class="modal-bg">
+      <div class="modal">
+        <h3 id="modalTitle">Edit Tugas</h3>
+
+        <label>Judul</label>
+        <input id="modalTitleInput" type="text" />
+
+        <label>Deskripsi (opsional)</label>
+        <textarea id="modalDesc" rows="3"></textarea>
+
+        <div class="row" style="margin-top: 8px; display: flex; gap: 8px">
+          <div class="col" style="flex: 1">
+            <label>Mulai</label>
+            <input id="modalStart" type="datetime-local" />
+          </div>
+          <div class="col" style="flex: 1">
+            <label>Selesai</label>
+            <input id="modalEnd" type="datetime-local" />
+          </div>
+        </div>
+
+        <div
+          class="actions"
+          style="
+            margin-top: 12px;
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+          "
+        >
+          <button id="modalCancel" class="btn-ghost">Batal</button>
+          <button id="modalSave" class="btn-primary">Simpan</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="addTaskModalBg" class="modal-bg">
+      <div class="modal">
+        <h3>Tambah Tugas Baru</h3>
+
+        <label>Judul Tugas</label>
+        <input id="newTaskTitle" type="text" placeholder="Masukkan judul..." />
+
+        <label>Deskripsi</label>
+        <textarea id="newTaskDesc" rows="3"></textarea>
+
+        <label>Deadline</label>
+        <input id="newTaskDeadline" type="date" />
+
+        <div
+          class="actions"
+          style="
+            margin-top: 12px;
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+          "
+        >
+          <button id="cancelAddTask" class="btn-ghost">Batal</button>
+          <button id="saveAddTask" class="btn-primary">Simpan</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/task.js"></script>
+  </body>
+</html>

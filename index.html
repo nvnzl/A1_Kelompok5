@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <title>TaskSphere — Dashboard</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script type="text/javascript" src="/eel.js"></script>
+  </head>
+
+  <body>
+    <div class="app show">
+      <nav class="navbar">
+        <div class="brand">
+          <h1>Dashboard Proyek</h1>
+        </div>
+
+        <div class="user-box">
+          <div class="user-text">
+            <strong id="username-label">User</strong>
+            <span>University student</span>
+          </div>
+
+          <img src="assets/user.png" class="avatar" />
+
+          <button id="logout-btn" class="logout-btn">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
+      </nav>
+
+      <div class="controls">
+        <div class="filter-panel">
+          <label>Bulan:</label>
+          <select id="filter-month"></select>
+
+          <label>Tahun:</label>
+          <select id="filter-year"></select>
+
+          <button id="apply-filter">Terapkan</button>
+        </div>
+
+        <button id="dark-mode-btn" class="icon-btn">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+
+        <button id="archive-btn" class="icon-btn">
+          <i class="fa-solid fa-box-archive"></i>
+        </button>
+
+        <button id="refresh-btn" class="icon-btn">
+          <i class="fa-solid fa-rotate"></i>
+        </button>
+
+        <button id="new-project-btn" class="icon-btn">
+          <i class="fa-solid fa-plus"></i> New Project
+        </button>
+      </div>
+      <h2 class="overview-title">Overview</h2>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <i class="fa-solid fa-layer-group stat-icon"></i>
+          <h3>Total Projects</h3>
+          <p id="stat-total">0</p>
+        </div>
+
+        <div class="stat-card">
+          <i class="fa-solid fa-circle-check stat-icon"></i>
+          <h3>Completed</h3>
+          <p id="stat-completed">0</p>
+        </div>
+
+        <div class="stat-card">
+          <i class="fa-solid fa-hourglass-half stat-icon"></i>
+          <h3>Pending</h3>
+          <p id="stat-pending">0</p>
+        </div>
+
+        <div class="stat-card">
+          <i class="fa-solid fa-spinner stat-icon"></i>
+          <h3>In Progress</h3>
+          <p id="stat-progress">0</p>
+        </div>
+      </div>
+
+      <div class="dashboard-main">
+        <div class="col-left">
+          <h2 class="section-title">Projects</h2>
+          <div class="project-list" id="project-list"></div>
+        </div>
+
+        <div class="col-right">
+          <div class="chart-card">
+            <h2>📈 Progres Tiap Proyek</h2>
+            <canvas id="progressChart"></canvas>
+          </div>
+
+          <div class="chart-card">
+            <h2>🧩 Status Semua Tugas</h2>
+            <canvas id="taskStatusChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="modal-new">
+      <div class="modal-inner">
+        <h3>New Project</h3>
+
+        <div class="field">
+          <label>Nama</label><input type="text" id="new-name" />
+        </div>
+        <div class="field">
+          <label>Deskripsi</label><textarea id="new-desc"></textarea>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label>Start</label><input type="date" id="new-start" />
+          </div>
+          <div class="field">
+            <label>End</label><input type="date" id="new-end" />
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-cancel-new">Batal</button>
+          <button id="btn-save-new">Simpan</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="modal-edit">
+      <div class="modal-inner">
+        <h3>Edit Project</h3>
+
+        <div class="field">
+          <label>Nama</label><input type="text" id="edit-name" />
+        </div>
+        <div class="field">
+          <label>Deskripsi</label><textarea id="edit-desc"></textarea>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-cancel-edit">Batal</button>
+          <button id="btn-save-edit">Simpan</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/script.js"></script>
+  </body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Register - TaskSphere</title>
+    <script type="text/javascript" src="/eel.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Poppins", sans-serif;
+      }
+
+      body {
+        display: flex;
+        height: 100vh;
+        background: #f8fafc;
+      }
+
+      .left {
+        flex: 1;
+        background: #eef3f9;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .left img {
+        width: 80%;
+        max-width: 550px;
+        border-radius: 12px;
+        object-fit: cover;
+      }
+
+      .right {
+        flex: 1;
+        background: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 40px;
+      }
+
+      .register-box {
+        width: 85%;
+        max-width: 400px;
+        text-align: left;
+      }
+
+      .register-title {
+        font-size: 26px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: #1f2937;
+      }
+
+      .register-subtext {
+        font-size: 13px;
+        color: #6b7280;
+        margin-bottom: 25px;
+      }
+
+      label {
+        font-size: 14px;
+        font-weight: 500;
+        color: #374151;
+      }
+
+      input {
+        width: 100%;
+        padding: 10px 12px;
+        background: #eef2ff;
+        border: 1px solid #c7d2fe;
+        border-radius: 8px;
+        margin-top: 6px;
+        margin-bottom: 15px;
+        font-size: 14px;
+      }
+
+      input:focus {
+        outline: 2px solid #818cf8;
+      }
+
+      .register-btn {
+        width: 100%;
+        background: #1e293b;
+        color: white;
+        border: none;
+        padding: 12px;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 500;
+        cursor: pointer;
+        margin-top: 10px;
+      }
+
+      .register-btn:hover {
+        background: #0f172a;
+      }
+
+      .login-text {
+        margin-top: 15px;
+        text-align: center;
+        font-size: 13px;
+        color: #6b7280;
+      }
+
+      .login-text a {
+        color: #1d4ed8;
+        font-weight: 500;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="left">
+      <img src="assets/login-image.jpg" alt="Register Illustration" />
+    </div>
+    <div class="right">
+      <div class="register-box">
+        <h1 class="register-title">Create your account</h1>
+        <p class="register-subtext">Start managing your projects easily</p>
+
+        <label>Username</label>
+        <input type="text" id="username" placeholder="Enter username" />
+
+        <label>Password</label>
+        <input type="password" id="password" placeholder="Enter password" />
+
+        <label>Confirm Password</label>
+        <input type="password" id="confirm" placeholder="Confirm password" />
+
+        <button class="register-btn" id="regBtn">Create Account</button>
+
+        <p class="login-text">
+          Already have an account? <a href="login.html">Login</a>
+        </p>
+      </div>
+    </div>
+
+    <script>
+      document.getElementById("regBtn").onclick = async () => {
+        const user = document.getElementById("username").value;
+        const pass = document.getElementById("password").value;
+        const confirm = document.getElementById("confirm").value;
+
+        if (!user || !pass || !confirm) return alert("Isi semua kolom!");
+        if (pass !== confirm) return alert("Konfirmasi password tidak cocok!");
+
+        const res = await eel.register(user, pass)();
+        alert(res.message);
+
+        if (res.success) window.location.href = "login.html";
+      };
+    </script>
+  </body>
+</html>
